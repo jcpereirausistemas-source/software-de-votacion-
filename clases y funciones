@@ -1,0 +1,148 @@
+class Persona:
+    def __init__(self, nombre, cedula):
+        self.nombre = nombre
+        self.cedula = cedula
+
+
+class Candidato(Persona):
+    candidatos = []
+    contador_tarjeton = 1
+
+    def __init__(self, nombre, cedula):
+        super().__init__(nombre, cedula)
+        self.numero_tarjeton = Candidato.contador_tarjeton
+        Candidato.contador_tarjeton += 1
+        self.votos = 0
+
+    def recibir_voto(self):
+        self.votos += 1
+
+    @classmethod
+    def registrar_candidato(cls):
+        print("REGISTRAR CANDIDATO")
+        nombre = input("Nombre: ")
+        cedula = input("Cédula: ")
+
+        nuevo = Candidato(nombre, cedula)
+        cls.candidatos.append(nuevo)
+
+        print(f"Candidato registrado. Tarjetón asignado: {nuevo.numero_tarjeton}")
+
+    @classmethod
+    def mostrar_resultados(cls):
+        print("RESULTADOS")
+
+        if not cls.candidatos:
+            print("No hay candidatos.")
+            return
+
+        mayor = -1
+        ganadores = []
+
+        for c in cls.candidatos:
+            print(f"Tarjetón {c.numero_tarjeton} - {c.nombre} - {c.votos} votos")
+            if c.votos > mayor:
+                mayor = c.votos
+
+        for c in cls.candidatos:
+            if c.votos == mayor:
+                ganadores.append(c.nombre)
+
+        if mayor == 0:
+            print("No hay votos aún.")
+        elif len(ganadores) > 1:
+            print("Hay empate entre:", ", ".join(ganadores))
+        else:
+            print("Ganador:", ganadores[0])
+
+
+class Votante(Persona):
+    votantes = []
+
+    def __init__(self, nombre, cedula):
+        super().__init__(nombre, cedula)
+        self.ha_votado = False
+
+    @classmethod
+    def registrar_votante(cls):
+        print("REGISTRAR VOTANTE")
+        nombre = input("Nombre: ")
+        cedula = input("Cédula: ")
+
+        for v in cls.votantes:
+            if v.cedula == cedula:
+                print("Esta cédula ya está registrada.")
+                return
+
+        nuevo = Votante(nombre, cedula)
+        cls.votantes.append(nuevo)
+
+        print("Votante registrado correctamente.")
+
+    @classmethod
+    def votar(cls):
+        print("VOTAR")
+        cedula = input("Ingrese su cédula: ")
+
+        votante_encontrado = None
+
+        for v in cls.votantes:
+            if v.cedula == cedula:
+                votante_encontrado = v
+                break
+
+        if votante_encontrado is None:
+            print("Votante no registrado.")
+            return
+
+        if votante_encontrado.ha_votado:
+            print("Usted ya votó.")
+            return
+
+        if not Candidato.candidatos:
+            print("No hay candidatos registrados.")
+            return
+
+        print("Lista de candidatos:")
+        for c in Candidato.candidatos:
+            print(f"Tarjetón {c.numero_tarjeton} - {c.nombre}")
+
+        try:
+            numero = int(input("Número de tarjetón: "))
+        except:
+            print("Debe ingresar un número válido.")
+            return
+
+        for candidato in Candidato.candidatos:
+            if candidato.numero_tarjeton == numero:
+                candidato.recibir_voto()
+                votante_encontrado.ha_votado = True
+                print("Voto registrado correctamente.")
+                return
+
+        print("Número de tarjetón no válido.")
+
+
+while True:
+    print("SISTEMA DE VOTACIÓN")
+    print("1. Registrar candidato")
+    print("2. Registrar votante")
+    print("3. Votar")
+    print("4. Mostrar resultados")
+    print("5. Salir")
+
+    opcion = input("Seleccione una opción: ")
+
+    if opcion == "1":
+        Candidato.registrar_candidato()
+    elif opcion == "2":
+        Votante.registrar_votante()
+    elif opcion == "3":
+        Votante.votar()
+    elif opcion == "4":
+        Candidato.mostrar_resultados()
+    elif opcion == "5":
+        print("Saliendo del sistema...")
+        break
+    else:
+        print("Opción inválida.")
